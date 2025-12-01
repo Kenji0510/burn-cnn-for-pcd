@@ -22,7 +22,7 @@ pub fn evaluate<B: Backend>(
     println!("--- Evaluation Start ---");
     println!("Loading model from: {}", artifact_dir);
 
-    let config = TrainingConfig::load(format!("{artifact_dir}/config.json"))
+    let config = TrainingConfig::load(format!("{artifact_dir}/features_C5.json"))
         .expect("Config should exist for the model; run train first");
 
     let record = CompactRecorder::new()

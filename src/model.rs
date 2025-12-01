@@ -45,7 +45,7 @@ impl BevCnnConfig {
         let input_size_fc1 = c3_channels * 6 * 6;
 
         BevCnn {
-            conv1: Conv2dConfig::new([7, c1_channels], [3, 3])
+            conv1: Conv2dConfig::new([4, c1_channels], [3, 3])
                 .with_padding(PaddingConfig2d::Same)
                 .init(device),
             bn1: BatchNormConfig::new(c1_channels).init(device),

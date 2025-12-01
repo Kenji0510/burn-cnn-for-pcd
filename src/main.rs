@@ -30,7 +30,7 @@ fn main() {
     println!("Using device: {:?}", device);
 
     // 2. 学習アーティファクトの保存先
-    let artifact_dir = "data/output/model/features_C7";
+    let artifact_dir = "data/output/model/features_C5";
 
     // 3. 学習Configを初期化
     let config = TrainingConfig {
@@ -59,7 +59,7 @@ fn main() {
     println!("\n--- [Running Evaluation] ---");
     // 評価用（テスト用）のデータディレクトリを指定
     // ※学習用データとは別のディレクトリ（例: "data/input_test"）を指定するのが理想です
-    let test_dir = "data/input/test/features_C7"; // このパスはご自身の環境に合わせてください
+    let test_dir = "data/input/test/features_C5"; // このパスはご自身の環境に合わせてください
 
     evaluate::<MyInferenceBackend>(artifact_dir, device.clone(), test_dir);
 }

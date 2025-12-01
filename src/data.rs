@@ -13,13 +13,18 @@ use std::path::{Path, PathBuf};
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
 struct BevFeatureData {
-    density_map: Vec<Vec<f32>>,
+    // density_map: Vec<Vec<f32>>,
+    // max_height_map: Vec<Vec<f32>>,
+    // mean_height_map: Vec<Vec<f32>>,
+    // variance_height_map: Vec<Vec<f32>>,
+    // variance_x_map: Vec<Vec<f32>>,
+    // variance_y_map: Vec<Vec<f32>>,
+    // covariance_xy_map: Vec<Vec<f32>>,
+    log_density_map: Vec<Vec<f32>>,
     max_height_map: Vec<Vec<f32>>,
     mean_height_map: Vec<Vec<f32>>,
     variance_height_map: Vec<Vec<f32>>,
-    variance_x_map: Vec<Vec<f32>>,
-    variance_y_map: Vec<Vec<f32>>,
-    covariance_xy_map: Vec<Vec<f32>>,
+    // z_histogram: Vec<f32>,
 }
 
 // --- 2. 1アイテムの定義 (変更なし) ---
@@ -80,15 +85,15 @@ pub fn load_bev_item<B: Backend>(
 ) -> Result<BevItem<B>, Box<dyn std::error::Error>> {
     let file = File::open(path)?;
     let reader = BufReader::new(file);
+    // let parsed_data: BevFeatureData = serde_json::from_reader(reader)?;
     let parsed_data: BevFeatureData = serde_json::from_reader(reader)?;
 
-    let h = parsed_data.density_map.len();
+    let h = parsed_data.log_density_map.len();
     if h == 0 {
         return Err("Empty density map".into());
     }
-    let w = parsed_data.density_map[0].len();
-
-    let map1_flat: Vec<f32> = parsed_data.density_map.into_iter().flatten().collect();
+    let w = parsed_data.log_density_map[0].len();
+    let map1_flat: Vec<f32> = parsed_data.log_density_map.into_iter().flatten().collect();
     let map1_tensor = Tensor::<B, 1>::from_floats(map1_flat.as_slice(), device).reshape([h, w]);
 
     let map2_flat: Vec<f32> = parsed_data.max_height_map.into_iter().flatten().collect();
@@ -100,17 +105,11 @@ pub fn load_bev_item<B: Backend>(
     let map4_flat: Vec<f32> = parsed_data.variance_height_map.into_iter().flatten().collect();
     let map4_tensor = Tensor::<B, 1>::from_floats(map4_flat.as_slice(), device).reshape([h, w]);
 
-    let map5_flat: Vec<f32> = parsed_data.variance_x_map.into_iter().flatten().collect();
-    let map5_tensor = Tensor::<B, 1>::from_floats(map5_flat.as_slice(), device).reshape([h, w]);
-
-    let map6_flat: Vec<f32> = parsed_data.variance_y_map.into_iter().flatten().collect();
-    let map6_tensor = Tensor::<B, 1>::from_floats(map6_flat.as_slice(), device).reshape([h, w]);
-
-    let map7_flat: Vec<f32> = parsed_data.covariance_xy_map.into_iter().flatten().collect();
-    let map7_tensor = Tensor::<B, 1>::from_floats(map7_flat.as_slice(), device).reshape([h, w]);
+    // let map5_flat: Vec<f32> = parsed_data.z_histogram.chunks(w).flatten().cloned().collect();
+    // let map5_tensor = Tensor::<B, 1>::from_floats(map5_flat.as_slice(), device).reshape([h, w]);
 
     // 4. 4つの 2Dテンソルをスタック
-    let features = Tensor::stack(vec![map1_tensor, map2_tensor, map3_tensor, map4_tensor, map5_tensor, map6_tensor, map7_tensor], 0);
+    let features = Tensor::stack(vec![map1_tensor, map2_tensor, map3_tensor, map4_tensor], 0);
 
     let label = Tensor::<B, 1, Int>::from_ints([label_val as i32], device);
 

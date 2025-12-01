@@ -77,7 +77,7 @@ fn create_artifact_dir(artifact_dir: &str) {
 pub fn train<B: AutodiffBackend>(artifact_dir: &str, config: TrainingConfig, device: B::Device) {
     create_artifact_dir(artifact_dir);
     config
-        .save(format!("{artifact_dir}/config.json"))
+        .save(format!("{artifact_dir}/features_C5.json"))
         .expect("Config should be saved successfully");
 
     B::seed(&device, config.seed); // 再現性のためのシード
@@ -86,8 +86,8 @@ pub fn train<B: AutodiffBackend>(artifact_dir: &str, config: TrainingConfig, dev
     let batcher_train = BevBatcher::<B>::new();
     let batcher_val = BevBatcher::<B::InnerBackend>::new(); // 検証は Autodiff 不要
 
-    let dataset_train = create_dataset::<B>("data/input/dataset/features_C7/train", &device);
-    let dataset_val = create_dataset::<B::InnerBackend>("data/input/dataset/features_C7/val", &device);
+    let dataset_train = create_dataset::<B>("data/input/dataset/features_C5/train", &device);
+    let dataset_val = create_dataset::<B::InnerBackend>("data/input/dataset/features_C5/val", &device);
     
     // println!(
     //     "Dataset loaded: Train items: {}, Val items: {}",
